@@ -27,11 +27,22 @@ $action = $buku ? url('/admin/buku/' . $buku['id']) : url('/admin/buku');
         <div class="grid md:grid-cols-4 gap-4">
             <div>
                 <label class="text-xs text-slate-400">Kategori</label>
-                <select name="kategori_id" class="w-full mt-1 px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm outline-none focus:border-violet-500">
-                    <option value="">-- Tanpa Kategori --</option>
+                <select name="kategori_id"
+                    class="w-full mt-1 px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white">
+
+                    <option value="" class="text-slate-900 bg-white">
+                        Pilih Kategori
+                    </option>
+
                     <?php foreach ($kategori as $k): ?>
-                        <option value="<?= $k['id'] ?>" <?= (($buku['kategori_id'] ?? null) == $k['id']) ? 'selected' : '' ?>><?= e($k['nama']) ?></option>
+                        <option 
+                            value="<?= $k['id'] ?>"
+                            class="text-slate-900 bg-white"
+                            <?= ($buku['kategori_id'] ?? '') == $k['id'] ? 'selected' : '' ?>>
+                            <?= e($k['nama']) ?>
+                        </option>
                     <?php endforeach; ?>
+
                 </select>
             </div>
             <div>

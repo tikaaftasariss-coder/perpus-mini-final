@@ -177,22 +177,60 @@
 
     <?php if ($p['status'] === 'dipinjam'): ?>
 
-        <pre style="color:white;background:black;padding:10px">
-        <?php print_r($p); ?>
-        </pre>
+        <button
+    onclick="document.getElementById('modalKembali<?= $p['id'] ?>').classList.remove('hidden')"
+    class="px-3 py-2 rounded-lg text-xs text-white bg-gradient-to-r from-violet-600 to-pink-600 hover:opacity-90 transition">
+    Kembalikan Buku
+</button>
 
-        <form method="POST"
-              action="<?= url('/riwayat/'.$p['id'].'/ajukan-kembali') ?>"
-              onsubmit="return confirm('Apakah Anda yakin ingin mengajukan pengembalian buku ini?')">
 
-            <?= csrf_field() ?>
+<!-- Modal Konfirmasi -->
+<div id="modalKembali<?= $p['id'] ?>"
+     class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 px-4">
 
+    <div class="card p-6 w-full max-w-sm">
+
+        <h3 class="text-white font-semibold text-lg mb-3">
+            Konfirmasi Pengembalian
+        </h3>
+
+        <p class="text-sm text-slate-400 mb-5">
+            Apakah Anda yakin ingin mengajukan pengembalian buku:
+            <span class="text-white font-medium">
+                <?= e($p['buku_judul']) ?>
+            </span>?
+        </p>
+
+
+        <div class="flex gap-3">
+
+            <!-- Tombol Batal -->
             <button
-                class="px-3 py-2 rounded-lg text-xs text-white bg-gradient-to-r from-violet-600 to-pink-600 hover:opacity-90 transition">
-                Kembalikan Buku
+                onclick="document.getElementById('modalKembali<?= $p['id'] ?>').classList.add('hidden')"
+                class="flex-1 py-2 rounded-lg border border-white/10 text-slate-300 text-sm">
+                Batal
             </button>
 
-        </form>
+
+            <!-- Tombol Ya -->
+            <form method="POST"
+                  action="<?= url('/riwayat/'.$p['id'].'/ajukan-kembali') ?>"
+                  class="flex-1">
+
+                <?= csrf_field() ?>
+
+                <button
+                    class="w-full py-2 rounded-lg text-sm text-white bg-gradient-to-r from-violet-600 to-pink-600">
+                    Ya, Ajukan
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
 
     <?php endif; ?>
 
