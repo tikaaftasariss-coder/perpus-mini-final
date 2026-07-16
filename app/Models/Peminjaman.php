@@ -36,7 +36,7 @@ class Peminjaman extends Model
     {
         try {
             $stmt = $this->db->prepare(
-                "SELECT peminjaman.*, buku.judul AS buku_judul, buku.cover AS buku_cover
+                "SELECT peminjaman.*, buku.judul AS buku_judul, buku.penulis AS buku_penulis, buku.cover AS buku_cover
                  FROM peminjaman JOIN buku ON buku.id = peminjaman.buku_id
                  WHERE peminjaman.user_id = :uid ORDER BY peminjaman.created_at DESC"
             );
@@ -94,5 +94,30 @@ class Peminjaman extends Model
             $result[] = ['tanggal' => date('d M', strtotime($tanggal)), 'jumlah' => (int) $stmt->fetchColumn()];
         }
         return $result;
+    }
+
+    public function ajukanKembali(int $id, int $userId): bool
+    {
+        try {
+
+            $stmt = $this->db->prepare("
+                UPDATE peminjaman
+                SET status='menunggu_pengembalian'
+                WHERE id=:id
+                AND user_id=:uid
+                AND status='dipinjam'
+            ");
+
+            return $stmt->execute([
+                'id' => $id,
+                'uid' => $userId
+            ]);
+
+        } catch(PDOException $e){
+
+            error_log($e->getMessage());
+            return false;
+
+        }
     }
 }

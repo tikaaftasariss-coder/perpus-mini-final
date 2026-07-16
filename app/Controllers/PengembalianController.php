@@ -14,61 +14,72 @@ class PengembalianController extends Controller
     {
         Auth::requireAdmin();
         $peminjamanModel = new Peminjaman();
+
         $this->view('admin/pengembalian/index', [
-            'dipinjam' => $peminjamanModel->allWithRelasi('dipinjam'),
+            'dipinjam' => $peminjamanModel->allWithRelasi('menunggu_pengembalian'),
         ]);
     }
 
     /** Proses "Terima Buku" -- otomatis hitung denda jika terlambat */
-    public function terima(int $id): void
+    /** Proses "Terima Buku" -- otomatis hitung denda jika terlambat */
+public function terima(int $id): void
     {
         Auth::requireAdmin();
+
         if (!$this->verifyCsrf()) {
             $this->flash('error', 'Sesi tidak valid.');
             $this->redirect('/admin/pengembalian');
         }
 
         try {
+
             $peminjamanModel = new Peminjaman();
             $bukuModel = new Buku();
             $dendaModel = new Denda();
 
             $pinjam = $peminjamanModel->find($id);
-            if (!$pinjam || $pinjam['status'] !== 'dipinjam') {
-                $this->flash('error', 'Data peminjaman tidak valid.');
+
+            // Sekarang admin hanya boleh memproses buku yang sudah diajukan kembali
+            if (!$pinjam || $pinjam['status'] !== 'menunggu_pengembalian') {
+                $this->flash('error', 'Data pengembalian tidak valid.');
                 $this->redirect('/admin/pengembalian');
             }
 
             $hariIni = date('Y-m-d');
+
             $peminjamanModel->update($id, [
-                'status'          => 'dikembalikan',
+                'status' => 'dikembalikan',
                 'tanggal_kembali' => $hariIni,
             ]);
+
             $bukuModel->tambahStok($pinjam['buku_id']);
 
-            // Hitung keterlambatan otomatis
+            // Hitung denda jika terlambat
             if (!empty($pinjam['tanggal_jatuh_tempo']) && $hariIni > $pinjam['tanggal_jatuh_tempo']) {
-                $telat = (strtotime($hariIni) - strtotime($pinjam['tanggal_jatuh_tempo'])) / 86400;
-                $telat = (int) ceil($telat);
+
+                $telat = ceil((strtotime($hariIni) - strtotime($pinjam['tanggal_jatuh_tempo'])) / 86400);
                 $jumlahDenda = $telat * DENDA_PER_HARI;
 
                 $dendaModel->insert([
                     'peminjaman_id' => $id,
-                    'jenis'         => 'terlambat',
-                    'jumlah'        => $jumlahDenda,
-                    'keterangan'    => "Terlambat {$telat} hari (otomatis)",
-                    'status'        => 'belum_lunas',
+                    'jenis' => 'terlambat',
+                    'jumlah' => $jumlahDenda,
+                    'keterangan' => "Terlambat {$telat} hari (otomatis)",
+                    'status' => 'belum_lunas',
                 ]);
             }
 
             $this->flash('success', 'Pengembalian buku berhasil diproses.');
+
         } catch (\Throwable $e) {
+
             error_log($e->getMessage());
+
             $this->flash('error', 'Gagal memproses pengembalian.');
         }
+
         $this->redirect('/admin/pengembalian');
     }
-
     /** Catat denda manual: buku rusak/hilang */
     public function catatDenda(int $id): void
     {

@@ -38,11 +38,6 @@ class PeminjamanController extends Controller
             $this->redirect('/katalog');
         }
 
-        if ($peminjamanModel->hitungSedangDipinjam($userId) >= MAX_PINJAM_PER_ANGGOTA) {
-            $this->flash('error', 'Anda sudah mencapai batas maksimal ' . MAX_PINJAM_PER_ANGGOTA . ' buku dipinjam bersamaan.');
-            $this->redirect('/katalog');
-        }
-
         if ($peminjamanModel->sudahMengajukan($userId, $bukuId)) {
             $this->flash('error', 'Anda sudah mengajukan/meminjam buku ini.');
             $this->redirect('/katalog');
@@ -55,9 +50,11 @@ class PeminjamanController extends Controller
                 'status'  => 'menunggu',
             ]);
             $this->flash('success', 'Pengajuan peminjaman berhasil dikirim, menunggu persetujuan admin.');
-        } catch (\Throwable $e) {
-            error_log($e->getMessage());
-            $this->flash('error', 'Gagal mengajukan peminjaman.');
+        }catch (\Throwable $e) {
+            echo "<pre>";
+            var_dump($e->getMessage());
+            echo "</pre>";
+            exit;
         }
         $this->redirect('/katalog');
     }
@@ -113,8 +110,7 @@ class PeminjamanController extends Controller
             $peminjamanModel->update($id, ['status' => 'ditolak']);
             $this->flash('success', 'Pengajuan peminjaman ditolak.');
         } catch (\Throwable $e) {
-            error_log($e->getMessage());
-            $this->flash('error', 'Gagal memproses penolakan.');
+            die($e->getMessage());
         }
         $this->redirect('/admin/peminjaman');
     }

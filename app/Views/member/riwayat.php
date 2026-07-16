@@ -57,49 +57,76 @@
 <div id="contentBaca" class="space-y-3 hidden">
     <?php if (empty($riwayat_baca)): ?>
         <div class="card p-8 text-center text-slate-500">Belum ada riwayat baca.</div>
-    <?php else: foreach ($riwayat_baca as $r): ?>
-        <div class="card p-5 flex items-center justify-between gap-4 flex-wrap">
-            <div class="flex items-center gap-4">
+    <?php else: ?>
+        <div class="card p-5 bg-slate-900/80 border border-white/10 text-slate-300">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <p class="text-white font-semibold">Riwayat baca kamu</p>
+                    <p class="text-sm text-slate-400 mt-1">Semua buku yang pernah dibuka atau dilanjutkan akan muncul di sini dengan status, progress, dan catatan terakhir.</p>
+                </div>
+                <span class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wide px-3 py-2 rounded-full text-white"
+                    style="background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);">
+                    <i class="ti ti-flame text-[0.9rem]"></i> Riwayat hidup
+                </span>
+            </div>
+        </div>
+
+        <?php foreach ($riwayat_baca as $r):
+            $progress = (int) $r['progress'];
+            $isPinjam = isset($r['type']) && $r['type'] === 'pinjam';
+            if ($isPinjam) {
+                $statusLabel = $r['status'] === 'dikembalikan' ? 'Pernah dipinjam' : 'Sedang dipinjam';
+                $statusText = $r['status'] === 'dikembalikan'
+                    ? 'Kamu pernah meminjam buku ini. Semoga sudah selesai dibacanya.'
+                    : 'Buku ini sedang kamu pinjam. Selamat membaca, jangan lupa kembalikan tepat waktu.';
+                $buttonUrl = url('/katalog/' . $r['buku_id']);
+                $buttonLabel = 'Lihat detail';
+            } else {
+                $statusLabel = $progress >= 100 ? 'Sudah selesai dibaca' : ($progress > 0 ? 'Sedang dibaca' : 'Baru dibuka');
+                $statusText = $progress >= 100
+                    ? 'Kamu pernah membaca buku ini sampai selesai. Bagus sekali!'
+                    : ($progress > 0
+                        ? 'Buku ini sedang kamu baca. Lanjutkan lagi untuk menyelesaikannya.'
+                        : 'Buka buku ini lagi untuk mulai membaca dan melanjutkan riwayat bacamu.');
+                $buttonUrl = url('/baca/' . $r['buku_id']);
+                $buttonLabel = 'Lanjut baca';
+            }
+        ?>
+        <div class="card p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-start gap-4">
                 <div class="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style="background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);">
+                    style="background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);">
                     <i class="ti ti-book-2 text-white text-lg"></i>
                 </div>
                 <div>
-                    <p class="text-white font-medium text-sm"><?= e($r['buku_judul']) ?></p>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Penulis: <?= e($r['buku_penulis']) ?> · Terakhir dibaca <?= e($r['terakhir_dibaca']) ?>
-                    </p>
-                    <?php if (!empty($r['rating'])): ?>
-                    <div class="flex items-center gap-0.5 mt-1">
-                        <?php for ($s = 1; $s <= 5; $s++): ?>
-                            <i class="ti ti-star<?= $s <= $r['rating'] ? '-filled' : '' ?> text-xs"
-                                style="color: <?= $s <= $r['rating'] ? '#f0abfc' : '#3f3a52' ?>;"></i>
-                        <?php endfor; ?>
-                        <?php if (!empty($r['ulasan'])): ?>
-                            <span class="text-xs text-slate-500 ml-1">"<?= e($r['ulasan']) ?>"</span>
-                        <?php endif; ?>
-                    </div>
-                    <?php endif; ?>
+                    <p class="text-white font-semibold text-sm"><?= e($r['buku_judul']) ?></p>
+                    <p class="text-xs text-slate-400 mt-1">Penulis: <?= e($r['buku_penulis'] ?? '') ?> · Terakhir dibaca <?= e($r['terakhir_dibaca']) ?></p>
+                    <p class="mt-3 text-sm text-slate-300"><?= $statusText ?></p>
+                    <span class="inline-flex items-center gap-1 mt-3 text-xs font-medium uppercase tracking-wide px-3 py-1 rounded-full text-white"
+                        style="background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);">
+                        <?= $statusLabel ?>
+                    </span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <div class="w-32">
-                    <p class="text-xs text-slate-400 mb-1"><?= (int) $r['progress'] ?>% selesai</p>
-                    <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div class="flex items-center gap-4 flex-wrap sm:justify-end">
+                <div class="w-full sm:w-44">
+                    <p class="text-xs text-slate-400 mb-1"><?= $progress ?>% selesai</p>
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
                         <div class="h-full rounded-full"
-                            style="width: <?= (int) $r['progress'] ?>%; background: linear-gradient(90deg, #a855f7, #ec4899);">
+                            style="width: <?= $progress ?>%; background: linear-gradient(90deg, #a855f7, #ec4899);">
                         </div>
                     </div>
                 </div>
-                <a href="<?= url('/baca/' . $r['buku_id']) ?>"
+                <a href="<?= $buttonUrl ?>"
                     class="text-xs px-3 py-2 rounded-lg text-white flex items-center gap-1.5 flex-shrink-0"
                     style="background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);">
-                    <i class="ti ti-player-play text-sm"></i> Lanjut baca
+                    <i class="ti <?= $isPinjam ? 'ti-search' : 'ti-player-play' ?> text-sm"></i> <?= $buttonLabel ?>
                 </a>
             </div>
         </div>
-    <?php endforeach; endif; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
 </div>
 
 <!-- ==================== RIWAYAT PEMINJAMAN ==================== -->
@@ -112,13 +139,14 @@
             && $p['tanggal_jatuh_tempo'] < date('Y-m-d');
 
         $statusPinjam = match (true) {
-            $isTerlambat                    => ['Terlambat', 'text-rose-400 border-rose-500/30 bg-rose-500/10'],
-            $p['status'] === 'menunggu'     => ['Menunggu persetujuan', 'text-amber-400 border-amber-500/30 bg-amber-500/10'],
-            $p['status'] === 'dipinjam'     => ['Sedang dipinjam', 'text-blue-400 border-blue-500/30 bg-blue-500/10'],
-            $p['status'] === 'dikembalikan' => ['Dikembalikan', 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'],
-            $p['status'] === 'ditolak'      => ['Ditolak', 'text-slate-400 border-white/10 bg-white/5'],
-            default                         => ['-', 'text-slate-400 border-white/10 bg-white/5'],
-        };
+        $isTerlambat                              => ['Terlambat', 'text-rose-400 border-rose-500/30 bg-rose-500/10'],
+        $p['status'] === 'menunggu'               => ['Menunggu Persetujuan', 'text-amber-400 border-amber-500/30 bg-amber-500/10'],
+        $p['status'] === 'dipinjam'               => ['Sedang Dipinjam', 'text-blue-400 border-blue-500/30 bg-blue-500/10'],
+        $p['status'] === 'menunggu_pengembalian'  => ['Menunggu Verifikasi', 'text-orange-400 border-orange-500/30 bg-orange-500/10'],
+        $p['status'] === 'dikembalikan'           => ['Dikembalikan', 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'],
+        $p['status'] === 'ditolak'                => ['Ditolak', 'text-slate-400 border-white/10 bg-white/5'],
+        default                                   => ['-', 'text-slate-400 border-white/10 bg-white/5'],
+};
     ?>
         <div class="card p-5 flex items-center justify-between gap-4 flex-wrap">
             <div class="flex items-center gap-4">
@@ -141,9 +169,34 @@
                 </div>
             </div>
 
-            <span class="text-xs px-2.5 py-1 rounded-full border flex-shrink-0 <?= $statusPinjam[1] ?>">
-                <?= $statusPinjam[0] ?>
-            </span>
+            <div class="flex items-center gap-3">
+
+    <span class="text-xs px-2.5 py-1 rounded-full border <?= $statusPinjam[1] ?>">
+        <?= $statusPinjam[0] ?>
+    </span>
+
+    <?php if ($p['status'] === 'dipinjam'): ?>
+
+        <pre style="color:white;background:black;padding:10px">
+        <?php print_r($p); ?>
+        </pre>
+
+        <form method="POST"
+              action="<?= url('/riwayat/'.$p['id'].'/ajukan-kembali') ?>"
+              onsubmit="return confirm('Apakah Anda yakin ingin mengajukan pengembalian buku ini?')">
+
+            <?= csrf_field() ?>
+
+            <button
+                class="px-3 py-2 rounded-lg text-xs text-white bg-gradient-to-r from-violet-600 to-pink-600 hover:opacity-90 transition">
+                Kembalikan Buku
+            </button>
+
+        </form>
+
+    <?php endif; ?>
+
+</div>
         </div>
     <?php endforeach; endif; ?>
 </div>

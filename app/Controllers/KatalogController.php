@@ -39,9 +39,31 @@ class KatalogController extends Controller
         $pembelianModel = new \App\Models\PembelianEbook();
         $progresModel = new \App\Models\ProgresBaca();
 
+        $riwayatEbook = $progresModel->milikUser(Auth::id());
+        $riwayatPinjam = array_filter(
+            $peminjamanModel->milikUser(Auth::id()),
+            fn($p) => in_array($p['status'], ['dipinjam', 'dikembalikan'], true)
+        );
+
+        $riwayatPinjam = array_map(function ($p) {
+            return [
+                'user_id'         => $p['user_id'],
+                'buku_id'         => $p['buku_id'],
+                'buku_judul'      => $p['buku_judul'],
+                'buku_penulis'    => $p['buku_penulis'] ?? '',
+                'progress'        => $p['status'] === 'dikembalikan' ? 100 : 60,
+                'terakhir_dibaca' => $p['tanggal_kembali'] ?: $p['tanggal_pinjam'] ?: $p['created_at'],
+                'status'          => $p['status'],
+                'type'            => 'pinjam',
+            ];
+        }, $riwayatPinjam);
+
+        $riwayatBaca = array_merge($riwayatEbook, $riwayatPinjam);
+        usort($riwayatBaca, fn($a, $b) => strtotime($b['terakhir_dibaca']) <=> strtotime($a['terakhir_dibaca']));
+
         $this->view('member/riwayat', [
             'transaksi'      => $pembelianModel->milikUser(Auth::id()),
-            'riwayat_baca'   => $progresModel->milikUser(Auth::id()),
+            'riwayat_baca'   => $riwayatBaca,
             'riwayat_pinjam' => $peminjamanModel->milikUser(Auth::id()),
         ]);
     }

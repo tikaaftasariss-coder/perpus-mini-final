@@ -116,4 +116,10 @@ abstract class Model
             return 0;
         }
     }
+
+        public function test123()
+        {
+            return 'OK';
+        }
 }
+

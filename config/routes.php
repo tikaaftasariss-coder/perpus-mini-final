@@ -2,6 +2,7 @@
 
 use App\Controllers\AnggotaController;
 use App\Controllers\AuthController;
+use App\Controllers\BacaController;
 use App\Controllers\BukuController;
 use App\Controllers\DashboardController;
 use App\Controllers\DendaController;
@@ -52,7 +53,8 @@ $router->get('/ebook', [EbookController::class, 'store']);
 $router->post('/ebook/{bukuId}/beli', [EbookController::class, 'beli']);
 $router->get('/ebook/{bukuId}/download', [EbookController::class, 'download']);
 $router->post('/ebook/{bukuId}/rating', [EbookController::class, 'rating']);
-$router->get('/baca/{bukuId}', [EbookController::class, 'baca']);
+$router->get('/baca/{bukuId}', [App\Controllers\BacaController::class, 'index']);
+$router->post('/baca/{bukuId}/progress', [App\Controllers\BacaController::class, 'updateProgress']);
 
 // ------------------------------------------------------------
 // Area Admin (proteksi backend di masing-masing controller)

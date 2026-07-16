@@ -50,7 +50,11 @@ $isActive = fn(string $path) => str_starts_with($currentPath, ltrim($path, '/'))
 
     <div class="p-4 border-t border-white/5">
         <a href="<?= url('/profil') ?>" class="flex items-center justify-center gap-2 text-sm <?= $isActive('profil') ?> border border-white/10 rounded-lg py-2">Profil Saya</a>
-        <a href="<?= url('/logout') ?>" class="flex items-center justify-center gap-2 text-sm text-slate-400 hover:text-white border border-white/10 rounded-lg py-2">Keluar</a>
+       <button
+    onclick="openLogoutModal()"
+    class="w-full flex items-center justify-center gap-2 text-sm text-slate-400 hover:text-white border border-white/10 rounded-lg py-2 hover:bg-red-500/10 transition">
+    Keluar
+</button>
     </div>
 </aside>
 
@@ -82,5 +86,93 @@ $isActive = fn(string $path) => str_starts_with($currentPath, ltrim($path, '/'))
         <?= $content ?>
     </div>
 </main>
+
+<!-- Modal Logout -->
+<div id="logoutModal"
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50">
+
+    <div id="logoutBox"
+         class="bg-[#161625] border border-white/10 rounded-2xl p-6 w-[380px] shadow-2xl scale-95 opacity-0 transition-all duration-300">
+
+        <div class="flex justify-center mb-4">
+            <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center text-3xl">
+                🚪
+            </div>
+        </div>
+
+        <h2 class="text-xl font-bold text-white text-center">
+            Konfirmasi Logout
+        </h2>
+
+        <p class="text-slate-400 text-sm text-center mt-3">
+            Apakah Anda yakin ingin keluar dari aplikasi?
+        </p>
+
+        <div class="flex gap-3 mt-7">
+
+            <button
+                onclick="closeLogoutModal()"
+                class="flex-1 py-2 rounded-lg border border-white/10 hover:bg-white/10 transition">
+                Batal
+            </button>
+
+            <a href="<?= url('/logout') ?>"
+               class="flex-1 py-2 rounded-lg bg-red-500 hover:bg-red-600 transition text-center text-white font-semibold">
+                Ya, Keluar
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const modal = document.getElementById('logoutModal');
+const box = document.getElementById('logoutBox');
+
+function openLogoutModal(){
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    setTimeout(() => {
+        box.classList.remove('scale-95','opacity-0');
+        box.classList.add('scale-100','opacity-100');
+    },10);
+
+}
+
+function closeLogoutModal(){
+
+    box.classList.remove('scale-100','opacity-100');
+    box.classList.add('scale-95','opacity-0');
+
+    setTimeout(() => {
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+    },200);
+
+}
+
+modal.addEventListener('click',function(e){
+
+    if(e.target===modal){
+        closeLogoutModal();
+    }
+
+});
+
+document.addEventListener('keydown',function(e){
+
+    if(e.key==="Escape"){
+        closeLogoutModal();
+    }
+
+});
+
+</script>
+
 </body>
 </html>
