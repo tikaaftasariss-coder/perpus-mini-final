@@ -136,20 +136,14 @@ Anggota baru juga bisa mendaftar mandiri lewat halaman **Daftar Gratis**
 - Try-catch di seluruh operasi database — error tidak pernah tampil mentah ke user
 - Upload file divalidasi ketat: maksimal 2MB, ekstensi & MIME type diperiksa
 
-## 6. Pembagian Tugas Anggota Kelompok
 
-> Isi bagian ini sesuai kontribusi nyata masing-masing anggota (silakan sunting):
-
-| Nama Anggota | NIM | Tugas / Modul yang Dikerjakan |
-|---|---|---|
-| _(isi nama)_ | _(isi NIM)_ | Arsitektur MVC, Auth & RBAC, modul Peminjaman-Pengembalian-Denda |
-| _(isi nama)_ | _(isi NIM)_ | Modul Buku, Kategori, Anggota, eBook Store, UI/Styling |
-
-Riwayat commit di GitHub digunakan sebagai bukti kontribusi masing-masing anggota.
-
-## 7. Aturan Bisnis Default (bisa diubah di `config/config.php`)
+## 6. Aturan Bisnis Default (bisa diubah di `config/config.php`)
 
 - Maksimal peminjaman bersamaan per anggota: **3 buku**
 - Lama pinjam default: **7 hari** (admin bisa ubah saat approve)
 - Tarif denda keterlambatan: **Rp 1.000/hari**
 - Maksimal ukuran file upload: **2MB**
+
+## 7. Tujuan Project
+project ini dibuat sebagai UAS mata kuliah Pemrograman Web Dinamis, dengan tujuan menerapkan konsep MVC pada PHP Native serta membangun sistem Perpustakaan Mini secara digital - mulai dari pendataan buku, anggota, peminjaman, pengembalian, hingga perhitungan denda secara otomatis
+
